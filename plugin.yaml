@@ -1,0 +1,52 @@
+name: wikivectors
+label: WikiVectors
+kind: standalone
+version: "0.1.0"
+author: WikiVectors
+homepage: https://wikivectors.com/docs/mcp#hermes-plugin
+description: >
+  Current English Wikipedia for Hermes Agent (updated within the hour, CC BY-SA 4.0):
+  semantic + keyword search, cited short answers, batch claim checks, full pages,
+  infobox facts, structured tables, entity disambiguation, and live Wikipedia edits.
+  Search and page lookups work without an API key via free tries; set WIKIVECTORS_API_KEY
+  (free 1,000 searches/month at wikivectors.com/account) for all eight tools.
+  Disclosure: sends search queries, page titles, and questions to https://wikivectors.com
+  over HTTPS using your optional WIKIVECTORS_API_KEY.
+requires_hermes: ">=0.22.0"
+provides_tools:
+  - search_wikipedia
+  - answer_from_wikipedia
+  - check_wikipedia_claims
+  - get_wikipedia_pages
+  - get_wikipedia_facts
+  - get_wikipedia_tables
+  - identify_wikipedia_page
+  - wikipedia_changes
+provides_hooks: []
+provides_middleware: []
+requires_env:
+  - name: WIKIVECTORS_API_KEY
+    description: "Optional for search and page lookups (free keyless tries). Needed for cited answers, batch claim checks, infobox facts, tables, entity resolution, and live edits. Free 1,000 searches/month at https://wikivectors.com/account."
+    url: https://wikivectors.com/account
+    secret: true
+config_schema:
+  api_key:
+    type: secret
+    env: WIKIVECTORS_API_KEY
+    label: WikiVectors API key
+    description: "Optional for search and pages; required for cited answers, batch claim checks, facts, tables, identify, and edits. Free 1,000 searches/month at wikivectors.com/account."
+  base_url:
+    type: str
+    default: https://wikivectors.com
+    label: API base URL
+    description: "WikiVectors API base URL (default: https://wikivectors.com)."
+  default_limit:
+    type: int
+    default: 5
+    label: Default search limit
+    description: "Default number of Wikipedia paragraphs returned by search_wikipedia when limit is omitted (1-10)."
+  timeout_seconds:
+    type: int
+    default: 30
+    label: Request timeout (seconds)
+    description: "HTTP request timeout in seconds for WikiVectors API calls (1-120)."

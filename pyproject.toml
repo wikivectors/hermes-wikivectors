@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hermes-wikivectors"
+version = "0.1.0"
+description = "Official WikiVectors plugin for Hermes Agent: current English Wikipedia search, cited answers, claim verification, pages, infobox facts, tables, entity resolution, and live edits."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = []
+
+[project.urls]
+Homepage = "https://wikivectors.com/docs/mcp#hermes-plugin"
+Repository = "https://github.com/wikivectors/hermes-wikivectors"
+Issues = "https://github.com/wikivectors/hermes-wikivectors/issues"
