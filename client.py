@@ -10,8 +10,10 @@ import urllib.parse
 import urllib.request
 from typing import Any, Callable
 
+PRIMARY_API_KEY_ENV = "WIKIVECTORS_KEY"
 API_KEY_ENV = "WIKIVECTORS_API_KEY"
-USER_AGENT = "hermes-wikivectors/0.1.0"
+API_KEY_ENVS = (PRIMARY_API_KEY_ENV, API_KEY_ENV)
+USER_AGENT = "hermes-wikivectors/0.1.1"
 DEFAULTS: dict[str, Any] = {
     "api_key": "",
     "base_url": "https://wikivectors.com",
@@ -31,6 +33,10 @@ def clean_api_key(raw: Any) -> str:
         val = val[1:-1].strip()
     if val.lower().startswith("bearer "):
         val = val[7:].strip()
+    elif val.lower() == "bearer":
+        return ""
+    if (val.startswith('"') and val.endswith('"')) or (val.startswith("'") and val.endswith("'")):
+        val = val[1:-1].strip()
     return val
 
 
@@ -48,7 +54,11 @@ def _read_secret_env(name: str) -> str:
 
 
 def resolve_settings(get_setting: Callable[[str], Any]) -> dict[str, Any]:
-    api_key = clean_api_key(get_setting("api_key")) or _read_secret_env(API_KEY_ENV)
+    api_key = (
+        clean_api_key(get_setting("api_key"))
+        or _read_secret_env(PRIMARY_API_KEY_ENV)
+        or _read_secret_env(API_KEY_ENV)
+    )
     raw_base = get_setting("base_url")
     base_url = (raw_base.strip() if isinstance(raw_base, str) and raw_base.strip() else DEFAULTS["base_url"]).rstrip("/")
 
@@ -85,7 +95,7 @@ def missing_key_message(tool_name: str) -> str:
     return (
         f"{tool_name} requires a WikiVectors API key. "
         "Get a free key (1,000 searches/month, no credit card) at https://wikivectors.com/account, "
-        "then set WIKIVECTORS_API_KEY or configure api_key in the WikiVectors plugin settings."
+        "then set WIKIVECTORS_KEY (or WIKIVECTORS_API_KEY) or configure api_key in the WikiVectors plugin settings."
     )
 
 

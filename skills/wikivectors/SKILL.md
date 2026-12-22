@@ -4,7 +4,7 @@ description: Search, cite, and verify facts on live English Wikipedia.
 license: MIT
 metadata:
   author: WikiVectors
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # WikiVectors: current English Wikipedia for Hermes Agent

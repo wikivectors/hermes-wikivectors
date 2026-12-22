@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1 - 2026-12-22
+
+- Accept `WIKIVECTORS_KEY` as the primary environment variable with `WIKIVECTORS_API_KEY` as a fallback alias (precedence: plugin `api_key` > `WIKIVECTORS_KEY` > `WIKIVECTORS_API_KEY`).
+- Normalize keys by trimming surrounding quotes and an optional case-insensitive leading `Bearer ` prefix (including quoted `Bearer` tokens and empty/quote-only values).
+- Updated `plugin.yaml`, missing-key guidance, README, and unit tests.
+
 ## 0.1.0 - 2026-12-15
 
 - Initial release of the official zero-dependency Hermes Agent plugin for WikiVectors (`hermes-wikivectors`).

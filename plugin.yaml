@@ -1,17 +1,17 @@
 name: wikivectors
 label: WikiVectors
 kind: standalone
-version: "0.1.0"
+version: "0.1.1"
 author: WikiVectors
 homepage: https://wikivectors.com/docs/mcp#hermes-plugin
 description: >
   Current English Wikipedia for Hermes Agent (updated within the hour, CC BY-SA 4.0):
   semantic + keyword search, cited short answers, batch claim checks, full pages,
   infobox facts, structured tables, entity disambiguation, and live Wikipedia edits.
-  Search and page lookups work without an API key via free tries; set WIKIVECTORS_API_KEY
-  (free 1,000 searches/month at wikivectors.com/account) for all eight tools.
+  Search and page lookups work without an API key via free tries; set WIKIVECTORS_KEY
+  (or WIKIVECTORS_API_KEY; free 1,000 searches/month at wikivectors.com/account) for all eight tools.
   Disclosure: sends search queries, page titles, and questions to https://wikivectors.com
-  over HTTPS using your optional WIKIVECTORS_API_KEY.
+  over HTTPS using your optional WIKIVECTORS_KEY (or WIKIVECTORS_API_KEY).
 requires_hermes: ">=0.22.0"
 provides_tools:
   - search_wikipedia
@@ -25,16 +25,20 @@ provides_tools:
 provides_hooks: []
 provides_middleware: []
 requires_env:
+  - name: WIKIVECTORS_KEY
+    description: "Primary API key env var. Optional for search and page lookups (free keyless tries). Needed for cited answers, batch claim checks, infobox facts, tables, entity resolution, and live edits. Free 1,000 searches/month at https://wikivectors.com/account."
+    url: https://wikivectors.com/account
+    secret: true
   - name: WIKIVECTORS_API_KEY
-    description: "Optional for search and page lookups (free keyless tries). Needed for cited answers, batch claim checks, infobox facts, tables, entity resolution, and live edits. Free 1,000 searches/month at https://wikivectors.com/account."
+    description: "Optional fallback alias for WIKIVECTORS_KEY."
     url: https://wikivectors.com/account
     secret: true
 config_schema:
   api_key:
     type: secret
-    env: WIKIVECTORS_API_KEY
+    env: WIKIVECTORS_KEY
     label: WikiVectors API key
-    description: "Optional for search and pages; required for cited answers, batch claim checks, facts, tables, identify, and edits. Free 1,000 searches/month at wikivectors.com/account."
+    description: "Optional for search and pages; required for cited answers, batch claim checks, facts, tables, identify, and edits. Also accepts WIKIVECTORS_API_KEY as a fallback alias. Free 1,000 searches/month at wikivectors.com/account."
   base_url:
     type: str
     default: https://wikivectors.com

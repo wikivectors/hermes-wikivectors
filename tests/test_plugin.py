@@ -134,6 +134,7 @@ class TestHermesWikiVectorsPlugin(unittest.TestCase):
             parsed_ans = json.loads(raw_ans)
             self.assertIn("error", parsed_ans)
             self.assertIn("wikivectors.com/account", parsed_ans["error"])
+            self.assertIn("WIKIVECTORS_KEY", parsed_ans["error"])
             self.assertIn("WIKIVECTORS_API_KEY", parsed_ans["error"])
 
     def test_keyed_all_8_tools_and_secret_redaction(self):
@@ -191,6 +192,58 @@ class TestHermesWikiVectorsPlugin(unittest.TestCase):
             self.assertIn("error", err_res)
             self.assertNotIn(secret_key, err_res["error"])
             self.assertIn("401", err_res["error"])
+
+    def test_clean_api_key_trims_quotes_and_bearer(self):
+        clean = self.mod.client.clean_api_key
+        cases = [
+            (None, ""),
+            (123, ""),
+            ("", ""),
+            ("   ", ""),
+            ('""', ""),
+            ("''", ""),
+            ('"  "', ""),
+            ("'Bearer '", ""),
+            ("wv_test_123456", "wv_test_123456"),
+            ('  "wv_test_123456"  ', "wv_test_123456"),
+            ("'wv_test_123456'", "wv_test_123456"),
+            ('"Bearer wv_test_123456"', "wv_test_123456"),
+            ("'bearer   wv_test_123456'", "wv_test_123456"),
+            ('BEARER "wv_test_123456"', "wv_test_123456"),
+            ("  Bearer 'wv_test_123456'  ", "wv_test_123456"),
+        ]
+        for raw, expected in cases:
+            with self.subTest(raw=raw):
+                self.assertEqual(clean(raw), expected)
+
+    def test_resolve_settings_key_precedence_and_fallback(self):
+        resolve = self.mod.client.resolve_settings
+
+        def make_env(mapping):
+            return lambda name: self.mod.client.clean_api_key(mapping.get(name, ""))
+
+        def make_getter(api_key=""):
+            return lambda key: api_key if key == "api_key" else None
+
+        # Primary env var alone.
+        with patch.object(self.mod.client, "_read_secret_env", side_effect=make_env({"WIKIVECTORS_KEY": "  Bearer 'wv_primary_1'  "})):
+            self.assertEqual(resolve(make_getter(""))["api_key"], "wv_primary_1")
+
+        # Fallback alias alone when primary is unset or blank/quote-only.
+        with patch.object(self.mod.client, "_read_secret_env", side_effect=make_env({"WIKIVECTORS_KEY": '""', "WIKIVECTORS_API_KEY": '"bearer wv_fallback_2"'})):
+            self.assertEqual(resolve(make_getter(""))["api_key"], "wv_fallback_2")
+
+        # Primary env var beats fallback alias.
+        with patch.object(self.mod.client, "_read_secret_env", side_effect=make_env({"WIKIVECTORS_KEY": "wv_primary_3", "WIKIVECTORS_API_KEY": "wv_fallback_3"})):
+            self.assertEqual(resolve(make_getter(""))["api_key"], "wv_primary_3")
+
+        # Explicit plugin setting beats both env vars.
+        with patch.object(self.mod.client, "_read_secret_env", side_effect=make_env({"WIKIVECTORS_KEY": "wv_primary_4", "WIKIVECTORS_API_KEY": "wv_fallback_4"})):
+            self.assertEqual(resolve(make_getter("Bearer wv_setting_4"))["api_key"], "wv_setting_4")
+
+        # Missing/blank/quote-only everywhere resolves to empty string.
+        with patch.object(self.mod.client, "_read_secret_env", side_effect=make_env({"WIKIVECTORS_KEY": "   ", "WIKIVECTORS_API_KEY": "''"})):
+            self.assertEqual(resolve(make_getter(' "Bearer " '))["api_key"], "")
 
 
 if __name__ == "__main__":

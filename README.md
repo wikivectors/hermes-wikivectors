@@ -24,7 +24,7 @@ hermes plugins validate ~/.hermes/plugins/wikivectors
 
 `search_wikipedia` and `get_wikipedia_pages` (1–5 titles) work out of the box with zero API key via keyless free tries.
 
-To unlock all eight tools and 1,000 free searches/month (no credit card), get a key at [wikivectors.com/account](https://wikivectors.com/account) and set `WIKIVECTORS_API_KEY` (or save `api_key` in the WikiVectors plugin settings in Hermes).
+To unlock all eight tools and 1,000 free searches/month (no credit card), get a key at [wikivectors.com/account](https://wikivectors.com/account) and set `WIKIVECTORS_KEY` (or `WIKIVECTORS_API_KEY` as a fallback alias, or save `api_key` in the WikiVectors plugin settings in Hermes). Surrounding quotes and an optional leading `Bearer ` prefix are trimmed automatically.
 
 ## Tools
 
@@ -44,7 +44,7 @@ The plugin also registers the bundled `wikivectors` skill (`skills/wikivectors/S
 ## Disclosure
 
 - **Network calls:** Sends the search queries, factual questions, entity names, and Wikipedia page titles issued by the agent over HTTPS to `https://wikivectors.com` (or your configured `base_url`).
-- **Credentials:** Reads `api_key` via Hermes's plugin config (`ctx.get_config("api_key")`) and `WIKIVECTORS_API_KEY` via `agent.secret_scope.get_secret`. Never reads `.env` files, keychains, or other tools' credentials. API keys are redacted from all error messages.
+- **Credentials:** Reads `api_key` via Hermes's plugin config (`ctx.get_config("api_key")`), then `WIKIVECTORS_KEY` (primary) and `WIKIVECTORS_API_KEY` (fallback alias) via `agent.secret_scope.get_secret`. Never reads `.env` files, keychains, or other tools' credentials. API keys are redacted from all error messages.
 - **Filesystem & processes:** Read-only at runtime. Never spawns shell commands, never writes local files, never runs background daemons, and contains no self-updating code.
 
 ## Testing locally
